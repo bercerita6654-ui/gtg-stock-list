@@ -82,6 +82,7 @@ export default function App() {
   const [sheetErrorMsg, setSheetErrorMsg] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'original' | 'excel' | 'updated'>('original');
   const [isDragActive, setIsDragActive] = useState<boolean>(false);
+  const [showSuccessAlert, setShowSuccessAlert] = useState<boolean>(false);
   
   // Filtering & Pagination
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -438,6 +439,7 @@ export default function App() {
       if (result.status === 'success') {
         setSyncStatus('success');
         setSyncStep("Sukses disinkronkan ke Google Sheets!");
+        setShowSuccessAlert(true);
         
         // Add item to history log
         const newLog: SyncHistoryItem = {
@@ -531,6 +533,7 @@ export default function App() {
     setUpdatedData([]);
     setActiveTab('original');
     setSyncStatus('idle');
+    setShowSuccessAlert(false);
   };
 
   // Local helper to export merged dataset as CSV
@@ -563,30 +566,30 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 font-sans antialiased pb-12 selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased pb-12 selection:bg-blue-600 selection:text-white">
       {/* Dynamic Background Pattern */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(30,58,138,0.2),transparent_45%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.03),transparent_45%)] pointer-events-none" />
 
       {/* Premium Header */}
-      <header className="sticky top-0 z-40 backdrop-blur-md bg-slate-900/80 border-b border-slate-800 px-4 lg:px-8 py-4 transition-all">
+      <header className="sticky top-0 z-40 backdrop-blur-md bg-white/80 border-b border-slate-200 px-4 lg:px-8 py-4 transition-all shadow-xs">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-gradient-to-tr from-blue-600 to-indigo-500 rounded-xl shadow-lg shadow-blue-500/20">
+            <div className="p-2.5 bg-gradient-to-tr from-blue-600 to-indigo-500 rounded-xl shadow-md shadow-blue-500/10">
               <Database className="w-6 h-6 text-white animate-pulse" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                <h1 className="text-xl font-bold text-slate-950">
                   Sinkronisasi Data Excel
                 </h1>
-                <span className="text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1.5 py-0.5 rounded-full font-semibold">
+                <span className="text-[10px] bg-blue-50 text-blue-600 border border-blue-100 px-1.5 py-0.5 rounded-full font-semibold">
                   v2.0
                 </span>
               </div>
-              <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
+              <p className="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
                 <span>Google Sheets & Excel Synced</span>
-                <span className="w-1 h-1 rounded-full bg-slate-600" />
-                <span className="text-slate-500 truncate max-w-[200px] sm:max-w-[320px]">
+                <span className="w-1 h-1 rounded-full bg-slate-300" />
+                <span className="text-slate-600 truncate max-w-[200px] sm:max-w-[320px]">
                   {sheetUrl === DEFAULT_SHEET_URL ? "Default Stock List Sheet" : "Custom Spreadsheet Connected"}
                 </span>
               </p>
@@ -596,19 +599,19 @@ export default function App() {
           <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
             <button
               onClick={() => setShowSettings(!showSettings)}
-              className="flex items-center gap-2 px-3.5 py-2 text-sm bg-slate-800 hover:bg-slate-700 active:bg-slate-800 border border-slate-700/80 rounded-xl font-medium text-slate-200 transition-all duration-200"
+              className="flex items-center gap-2 px-3.5 py-2 text-sm bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200 rounded-xl font-medium text-slate-700 transition-all duration-200 shadow-xs"
             >
-              <Settings className={`w-4 h-4 text-slate-400 ${showSettings ? "rotate-90 text-blue-400" : ""}`} />
+              <Settings className={`w-4 h-4 text-slate-500 ${showSettings ? "rotate-90 text-blue-500" : ""}`} />
               <span>Pengaturan</span>
             </button>
 
             <button
               onClick={fetchGoogleSheetsData}
               disabled={loadingSheet}
-              className="p-2 bg-slate-800 hover:bg-slate-700 border border-slate-700/80 rounded-xl text-slate-300 disabled:opacity-40 transition-all duration-200"
+              className="p-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-slate-600 disabled:opacity-40 transition-all duration-200 shadow-xs"
               title="Refresh Data Google Sheets"
             >
-              <RefreshCw className={`w-4 h-4 ${loadingSheet ? "animate-spin text-blue-400" : ""}`} />
+              <RefreshCw className={`w-4 h-4 ${loadingSheet ? "animate-spin text-blue-500" : ""}`} />
             </button>
           </div>
         </div>
@@ -622,17 +625,17 @@ export default function App() {
               initial={{ opacity: 0, y: -15 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -15 }}
-              className="mb-8 bg-slate-800/95 border border-slate-700/80 p-6 rounded-2xl shadow-2xl relative overflow-hidden"
+              className="mb-8 bg-white border border-slate-200 p-6 rounded-2xl shadow-xl relative overflow-hidden"
             >
               <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-500 to-indigo-600" />
               <div className="flex items-center gap-2 mb-4">
-                <Sliders className="w-5 h-5 text-blue-400" />
-                <h2 className="text-base font-semibold text-white">Konfigurasi Endpoint & Konektivitas</h2>
+                <Sliders className="w-5 h-5 text-blue-500" />
+                <h2 className="text-base font-semibold text-slate-950">Konfigurasi Endpoint & Konektivitas</h2>
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">
                     URL Ekspor CSV Google Sheets (Gid Aktif)
                   </label>
                   <input
@@ -640,7 +643,7 @@ export default function App() {
                     defaultValue={sheetUrl}
                     id="setting-sheet-url"
                     placeholder="https://docs.google.com/spreadsheets/d/.../export?format=csv&gid=..."
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                   />
                   <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
                     Pastikan spreadsheet Anda diatur ke "Siapa saja yang memiliki link dapat melihat". URL harus berformat ekspor CSV (memiliki <code>export?format=csv</code>).
@@ -648,7 +651,7 @@ export default function App() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">
                     URL Google Apps Script Web App
                   </label>
                   <input
@@ -656,7 +659,7 @@ export default function App() {
                     defaultValue={webAppUrl}
                     id="setting-web-app-url"
                     placeholder="https://script.google.com/macros/s/.../exec"
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500 transition-all"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                   />
                   <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
                     URL Endpoint deployment makro Google Apps Script untuk menyimpan data hasil unggah kembali ke spreadsheet asal.
@@ -664,7 +667,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-slate-700/50">
+              <div className="flex items-center justify-between pt-3 border-t border-slate-100">
                 <button
                   onClick={() => {
                     setSheetUrl(DEFAULT_SHEET_URL);
@@ -673,7 +676,7 @@ export default function App() {
                     localStorage.setItem('sync_web_app_url', DEFAULT_WEB_APP_URL);
                     setShowSettings(false);
                   }}
-                  className="text-xs text-slate-400 hover:text-white transition-colors underline decoration-slate-600 hover:decoration-white"
+                  className="text-xs text-slate-500 hover:text-slate-800 transition-colors underline decoration-slate-300 hover:decoration-slate-700"
                 >
                   Kembalikan ke Default Pabrik
                 </button>
@@ -681,7 +684,7 @@ export default function App() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => setShowSettings(false)}
-                    className="px-4 py-2 text-xs bg-slate-700 hover:bg-slate-600 rounded-lg text-slate-300 transition-colors"
+                    className="px-4 py-2 text-xs bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700 transition-colors"
                   >
                     Batal
                   </button>
@@ -691,7 +694,7 @@ export default function App() {
                       const newWebApp = (document.getElementById('setting-web-app-url') as HTMLInputElement)?.value || '';
                       handleSaveSettings(newSheet, newWebApp);
                     }}
-                    className="px-4 py-2 text-xs bg-blue-600 hover:bg-blue-500 rounded-lg text-white font-medium shadow-lg shadow-blue-500/15 transition-all"
+                    className="px-4 py-2 text-xs bg-blue-600 hover:bg-blue-700 rounded-lg text-white font-medium shadow-md shadow-blue-500/10 transition-all"
                   >
                     Simpan Perubahan
                   </button>
@@ -708,29 +711,29 @@ export default function App() {
           <div className="lg:col-span-4 space-y-6">
             
             {/* Status Google Sheets Widget */}
-            <div className="bg-slate-800 border border-slate-700/60 p-5 rounded-2xl relative overflow-hidden shadow-xl">
+            <div className="bg-white border border-slate-200 p-5 rounded-2xl relative overflow-hidden shadow-sm">
               <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Status Google Sheets</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Status Google Sheets</span>
                 {sheetStatus === 'loading' && (
-                  <span className="px-2.5 py-1 bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 text-xs font-semibold rounded-full flex items-center gap-1.5">
+                  <span className="px-2.5 py-1 bg-yellow-500/10 text-yellow-600 border border-yellow-500/20 text-xs font-semibold rounded-full flex items-center gap-1.5">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     <span>Memuat</span>
                   </span>
                 )}
                 {sheetStatus === 'success' && (
-                  <span className="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold rounded-full flex items-center gap-1.5">
+                  <span className="px-2.5 py-1 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-xs font-semibold rounded-full flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>Terhubung</span>
                   </span>
                 )}
                 {sheetStatus === 'error' && (
-                  <span className="px-2.5 py-1 bg-rose-500/10 text-rose-400 border border-rose-500/20 text-xs font-semibold rounded-full flex items-center gap-1.5">
+                  <span className="px-2.5 py-1 bg-rose-500/10 text-rose-600 border border-rose-500/20 text-xs font-semibold rounded-full flex items-center gap-1.5">
                     <XCircle className="w-3.5 h-3.5" />
                     <span>Terputus</span>
                   </span>
                 )}
                 {sheetStatus === 'idle' && (
-                  <span className="px-2.5 py-1 bg-slate-700 text-slate-400 text-xs font-semibold rounded-full">
+                  <span className="px-2.5 py-1 bg-slate-100 text-slate-600 text-xs font-semibold rounded-full">
                     Selesai
                   </span>
                 )}
@@ -738,28 +741,28 @@ export default function App() {
 
               {sheetStatus === 'success' ? (
                 <div className="space-y-3">
-                  <div className="p-3.5 bg-slate-900/60 border border-slate-700/50 rounded-xl">
-                    <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
+                  <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl">
+                    <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
                       <span>Total Baris (Barang)</span>
                       <span>Struktur Kolom</span>
                     </div>
                     <div className="flex items-center justify-between font-mono">
-                      <span className="text-xl font-bold text-slate-100">{originalData.length}</span>
-                      <span className="text-sm font-semibold text-blue-400">{originalHeaders.length} Kolom</span>
+                      <span className="text-xl font-bold text-slate-900">{originalData.length}</span>
+                      <span className="text-sm font-semibold text-blue-600">{originalHeaders.length} Kolom</span>
                     </div>
                   </div>
-                  <p className="text-[11px] text-slate-400 flex items-center gap-1 leading-snug">
-                    <Info className="w-3 h-3 text-blue-400 flex-shrink-0" />
+                  <p className="text-[11px] text-slate-600 flex items-center gap-1 leading-snug">
+                    <Info className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
                     <span>Tabel siap disinkronisasikan secara dinamis.</span>
                   </p>
                 </div>
               ) : sheetStatus === 'error' ? (
-                <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl space-y-2">
-                  <div className="flex gap-2 text-rose-400">
+                <div className="p-4 bg-rose-500/5 border border-rose-500/20 rounded-xl space-y-2">
+                  <div className="flex gap-2 text-rose-600">
                     <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                     <span className="text-xs font-semibold">Kesalahan Sinkronisasi</span>
                   </div>
-                  <p className="text-xs text-rose-300 leading-relaxed">{sheetErrorMsg}</p>
+                  <p className="text-xs text-rose-700 leading-relaxed">{sheetErrorMsg}</p>
                   <button 
                     onClick={fetchGoogleSheetsData}
                     className="mt-1 w-full py-1.5 px-3 text-xs bg-rose-600 hover:bg-rose-500 active:bg-rose-600 text-white rounded-lg transition-colors font-medium flex items-center justify-center gap-1"
@@ -768,16 +771,16 @@ export default function App() {
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center justify-center py-6 text-slate-500 text-xs">
-                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                <div className="flex items-center justify-center py-6 text-slate-400 text-xs">
+                  <Loader2 className="w-4 h-4 animate-spin mr-2 text-slate-500" />
                   <span>Menginisialisasi status server...</span>
                 </div>
               )}
             </div>
 
             {/* Excel Drag & Drop Dropper */}
-            <div className="bg-slate-800 border border-slate-700/60 p-5 rounded-2xl shadow-xl space-y-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Unggah File Stock</span>
+            <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm space-y-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Unggah File Stock</span>
               
               {excelData.length === 0 ? (
                 <div
@@ -787,8 +790,8 @@ export default function App() {
                   onClick={handleBoxClick}
                   className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all duration-300 ${
                     isDragActive 
-                      ? "border-blue-500 bg-blue-500/10 scale-[0.98] shadow-inner" 
-                      : "border-slate-700 hover:border-slate-500 bg-slate-900/40 hover:bg-slate-900/70"
+                      ? "border-blue-500 bg-blue-50 scale-[0.98] shadow-inner" 
+                      : "border-slate-300 hover:border-slate-400 bg-slate-50/50 hover:bg-slate-50"
                   }`}
                 >
                   <input
@@ -799,73 +802,71 @@ export default function App() {
                     className="hidden"
                   />
                   <div className="flex justify-center mb-4">
-                    <div className="p-3 bg-blue-500/10 text-blue-400 rounded-2xl border border-blue-500/20">
-                      <UploadCloud className="w-8 h-8 animate-bounce" />
+                    <div className="p-3 bg-blue-50 text-blue-500 rounded-2xl border border-blue-100 animate-pulse">
+                      <UploadCloud className="w-8 h-8" />
                     </div>
                   </div>
-                  <h4 className="text-sm font-semibold text-slate-200 mb-1">
+                  <h4 className="text-sm font-semibold text-slate-800 mb-1">
                     Upload file "STOCK LIST.xlsx"
                   </h4>
-                  <p className="text-xs text-slate-400 leading-relaxed max-w-[240px] mx-auto">
-                    Seret & letakkan berkas Excel Anda ke sini, atau <span className="text-blue-400 font-medium">klik untuk menelusuri</span>
+                  <p className="text-xs text-slate-500 leading-relaxed max-w-[240px] mx-auto">
+                    Seret & letakkan berkas Excel Anda ke sini, atau <span className="text-blue-600 font-medium">klik untuk menelusuri</span>
                   </p>
                   <div className="mt-4 flex justify-center gap-1.5">
-                    <span className="text-[10px] bg-slate-800 px-2 py-0.5 rounded border border-slate-700 text-slate-400 font-mono">.xlsx</span>
-                    <span className="text-[10px] bg-slate-800 px-2 py-0.5 rounded border border-slate-700 text-slate-400 font-mono">.xls</span>
+                    <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 text-slate-500 font-mono">.xlsx</span>
+                    <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded border border-slate-200 text-slate-500 font-mono">.xls</span>
                   </div>
                 </div>
               ) : (
-                <div className="bg-slate-900/60 border border-slate-700 rounded-xl p-4 space-y-3">
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="p-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg">
+                      <div className="p-2 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-lg">
                         <FileSpreadsheet className="w-5 h-5" />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="text-xs font-semibold text-slate-200 truncate" title={excelFileName}>
+                        <h4 className="text-xs font-semibold text-slate-800 truncate" title={excelFileName}>
                           {excelFileName}
                         </h4>
-                        <p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                        <p className="text-[10px] text-slate-500 font-mono mt-0.5">
                           {excelFileSize} • {excelData.length} baris
                         </p>
                       </div>
                     </div>
                     <button
                       onClick={handleResetExcel}
-                      className="text-slate-400 hover:text-rose-400 p-1 rounded-lg hover:bg-slate-800 transition-colors"
+                      className="text-slate-400 hover:text-rose-600 p-1 rounded-lg hover:bg-slate-200/50 transition-colors"
                       title="Batalkan File"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
-                  <div className="pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
-                    <span className="text-slate-400">Tab Aktif</span>
-                    <span className="px-2 py-0.5 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded font-medium">
+                  <div className="pt-2.5 border-t border-slate-200 flex items-center justify-between text-xs">
+                    <span className="text-slate-500">Tab Aktif</span>
+                    <span className="px-2 py-0.5 bg-blue-50 text-blue-600 border border-blue-100 rounded font-medium">
                       Excel Source Loaded
                     </span>
                   </div>
                 </div>
               )}
-            </div>
-
-            {/* Smart Matching and Merge Options */}
+            </div>            {/* Smart Matching and Merge Options */}
             {excelData.length > 0 && (
-              <div className="bg-slate-800 border border-slate-700/60 p-5 rounded-2xl shadow-xl space-y-4">
+              <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm space-y-4">
                 <div className="flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-blue-400" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Aturan Pencocokan Data</span>
+                  <Sliders className="w-4 h-4 text-blue-500" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Aturan Pencocokan Data</span>
                 </div>
 
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">
                       Kolom Kunci Utama (Primary Key):
                     </label>
                     <select
                       value={primaryKey}
                       onChange={(e) => setPrimaryKey(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                     >
                       {detectedKeys.map((k) => (
                         <option key={k} value={k}>
@@ -883,14 +884,14 @@ export default function App() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">
                       Pilih Kolom Yang Akan Diupdate:
                     </label>
-                    <div className="bg-slate-900 border border-slate-700 rounded-xl p-3 max-h-[160px] overflow-y-auto space-y-1.5 table-scroll">
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 max-h-[160px] overflow-y-auto space-y-1.5 table-scroll">
                       {originalHeaders.filter(h => h !== primaryKey).map((header) => {
                         const inExcel = excelHeaders.some(eh => eh.trim().toLowerCase() === header.trim().toLowerCase());
                         return (
-                          <label key={header} className={`flex items-center gap-2 text-xs cursor-pointer ${inExcel ? "text-slate-200" : "text-slate-500"}`}>
+                          <label key={header} className={`flex items-center gap-2 text-xs cursor-pointer ${inExcel ? "text-slate-800" : "text-slate-400"}`}>
                             <input
                               type="checkbox"
                               checked={columnsToUpdate.includes(header)}
@@ -898,15 +899,15 @@ export default function App() {
                               onChange={(e) => {
                                 if (e.target.checked) {
                                   setColumnsToUpdate(prev => [...prev, header]);
-                                } else {
+                               } else {
                                   setColumnsToUpdate(prev => prev.filter(col => col !== header));
                                 }
                               }}
-                              className="rounded border-slate-700 text-blue-600 focus:ring-blue-500/50 bg-slate-950"
+                              className="rounded border-slate-300 text-blue-600 focus:ring-blue-500/20 bg-white"
                             />
                             <span className="truncate">{header}</span>
                             {!inExcel && (
-                              <span className="text-[9px] bg-slate-800 text-slate-600 px-1 py-0.2 rounded">tidak di excel</span>
+                              <span className="text-[9px] bg-slate-200 text-slate-500 px-1 py-0.2 rounded">tidak di excel</span>
                             )}
                           </label>
                         );
@@ -919,20 +920,20 @@ export default function App() {
 
             {/* Sync Progress Bar & Active State */}
             {syncStatus !== 'idle' && (
-              <div className="bg-slate-800 border border-slate-700/60 p-5 rounded-2xl shadow-xl space-y-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Aktivitas Sinkronisasi</span>
+              <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm space-y-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Aktivitas Sinkronisasi</span>
                 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-300 font-medium truncate max-w-[200px]" title={syncStep}>
+                    <span className="text-slate-700 font-medium truncate max-w-[200px]" title={syncStep}>
                       {syncStep}
                     </span>
-                    <span className={`font-mono font-bold ${syncStatus === 'success' ? "text-emerald-400" : syncStatus === 'error' ? "text-rose-400" : "text-blue-400"}`}>
+                    <span className={`font-mono font-bold ${syncStatus === 'success' ? "text-emerald-600" : syncStatus === 'error' ? "text-rose-600" : "text-blue-600"}`}>
                       {syncProgress}%
                     </span>
                   </div>
 
-                  <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-800">
+                  <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden border border-slate-200/60">
                     <motion.div 
                       className={`h-full rounded-full ${
                         syncStatus === 'success' 
@@ -948,23 +949,23 @@ export default function App() {
                   </div>
 
                   {syncStatus === 'success' && (
-                    <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl space-y-1">
-                      <span className="text-xs font-semibold text-emerald-400 block">Sinkronisasi Berhasil!</span>
-                      <p className="text-[11px] text-emerald-300/90 leading-relaxed">
+                    <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-xl space-y-1">
+                      <span className="text-xs font-bold text-emerald-600 block">Sinkronisasi Berhasil!</span>
+                      <p className="text-[11px] text-emerald-700 leading-relaxed">
                         Data berhasil disimpan kembali ke Google Sheets. Anda dapat memverifikasi lembar asli secara langsung.
                       </p>
                     </div>
                   )}
 
                   {syncStatus === 'error' && (
-                    <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl space-y-1">
-                      <span className="text-xs font-semibold text-rose-400 block">Gagal Sinkronisasi</span>
-                      <p className="text-[11px] text-rose-300/90 leading-relaxed">
+                    <div className="p-3 bg-rose-50 border border-rose-100 rounded-xl space-y-1">
+                      <span className="text-xs font-bold text-rose-600 block">Gagal Sinkronisasi</span>
+                      <p className="text-[11px] text-rose-700 leading-relaxed">
                         {syncErrorMsg}
                       </p>
                       <button
                         onClick={handleSyncToSheets}
-                        className="mt-1.5 w-full bg-rose-600/30 hover:bg-rose-600/50 border border-rose-500/20 text-rose-200 text-xs py-1 px-2 rounded-lg font-medium transition-all"
+                        className="mt-1.5 w-full bg-rose-600 hover:bg-rose-700 text-white text-xs py-1 px-2 rounded-lg font-medium transition-all"
                       >
                         Coba Sinkronisasi Lagi
                       </button>
@@ -975,11 +976,11 @@ export default function App() {
             )}
 
             {/* Sync History Logs */}
-            <div className="bg-slate-800 border border-slate-700/60 p-5 rounded-2xl shadow-xl space-y-4">
+            <div className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <History className="w-4 h-4 text-slate-400" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Riwayat Terakhir</span>
+                  <History className="w-4 h-4 text-slate-500" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Riwayat Terakhir</span>
                 </div>
                 {historyLog.length > 0 && (
                   <button 
@@ -988,7 +989,7 @@ export default function App() {
                         setHistoryLog([]);
                       }
                     }}
-                    className="text-[10px] text-slate-500 hover:text-slate-300 transition-colors"
+                    className="text-[10px] text-slate-400 hover:text-slate-600 transition-colors font-medium"
                   >
                     Hapus Semua
                   </button>
@@ -997,16 +998,16 @@ export default function App() {
 
               <div className="space-y-3 max-h-[220px] overflow-y-auto table-scroll pr-1">
                 {historyLog.length === 0 ? (
-                  <p className="text-xs text-slate-500 text-center py-4">Belum ada riwayat aktivitas sinkronisasi.</p>
+                  <p className="text-xs text-slate-400 text-center py-4">Belum ada riwayat aktivitas sinkronisasi.</p>
                 ) : (
                   historyLog.map((log) => (
                     <div 
                       key={log.id} 
-                      className="p-3 bg-slate-900/50 border border-slate-700/40 rounded-xl relative hover:border-slate-700 transition-all group"
+                      className="p-3 bg-slate-50 border border-slate-200 rounded-xl relative hover:border-slate-300 transition-all group"
                     >
                       <button
                         onClick={() => handleClearLog(log.id)}
-                        className="absolute top-2.5 right-2.5 text-slate-500 hover:text-rose-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute top-2.5 right-2.5 text-slate-400 hover:text-rose-600 opacity-0 group-hover:opacity-100 transition-opacity"
                         title="Hapus Log"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -1014,27 +1015,27 @@ export default function App() {
 
                       <div className="flex items-start gap-2.5">
                         {log.status === 'success' ? (
-                          <div className="p-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded mt-0.5">
+                          <div className="p-1 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded mt-0.5">
                             <Check className="w-3.5 h-3.5" />
                           </div>
                         ) : (
-                          <div className="p-1 bg-rose-500/10 text-rose-400 border border-rose-500/20 rounded mt-0.5">
+                          <div className="p-1 bg-rose-50 text-rose-600 border border-rose-100 rounded mt-0.5">
                             <XCircle className="w-3.5 h-3.5" />
                           </div>
                         )}
                         <div className="space-y-1 pr-4 min-w-0">
-                          <span className="block text-xs font-bold text-slate-300 truncate" title={log.fileName}>
+                          <span className="block text-xs font-bold text-slate-800 truncate" title={log.fileName}>
                             {log.fileName}
                           </span>
                           <span className="block text-[10px] text-slate-500 font-mono">
                             {log.timestamp}
                           </span>
                           {log.status === 'success' ? (
-                            <span className="block text-[10px] font-semibold text-emerald-400">
+                            <span className="block text-[10px] font-semibold text-emerald-600">
                               Diupdate: {log.rowsUpdated} • Baru: {log.rowsAdded}
                             </span>
                           ) : (
-                            <p className="text-[10px] text-rose-300 truncate font-mono leading-relaxed" title={log.message}>
+                            <p className="text-[10px] text-rose-750 truncate font-mono leading-relaxed" title={log.message}>
                               {log.message}
                             </p>
                           )}
@@ -1052,10 +1053,10 @@ export default function App() {
           <div className="lg:col-span-8 flex flex-col min-w-0">
             
             {/* Control Bar */}
-            <div className="bg-slate-800 border border-slate-700/60 p-4 rounded-t-2xl flex flex-col md:flex-row items-center justify-between gap-4 shadow-md border-b-0">
+            <div className="bg-white border border-slate-200 p-4 rounded-t-2xl flex flex-col md:flex-row items-center justify-between gap-4 shadow-xs border-b-0">
               <div className="flex items-center gap-2 w-full md:w-auto">
-                <h3 className="font-bold text-slate-200 text-sm flex items-center gap-1.5">
-                  <FileSpreadsheet className="w-4 h-4 text-blue-400" />
+                <h3 className="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                  <FileSpreadsheet className="w-4 h-4 text-blue-500" />
                   Pratinjau Sinkronisasi
                 </h3>
               </div>
@@ -1064,15 +1065,6 @@ export default function App() {
               <div className="flex items-center gap-2.5 w-full md:w-auto justify-end">
                 {excelData.length > 0 && (
                   <>
-                    <button
-                      onClick={handleDownloadBackup}
-                      className="px-3.5 py-2 text-xs bg-slate-700 hover:bg-slate-600 active:bg-slate-700 border border-slate-600 text-slate-200 rounded-xl font-semibold transition-all flex items-center gap-1.5 shadow-sm"
-                      title="Download hasil gabungan data"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Simpan CSV</span>
-                    </button>
-
                     <button
                       onClick={handleSyncToSheets}
                       disabled={syncStatus === 'syncing'}
@@ -1095,14 +1087,46 @@ export default function App() {
               </div>
             </div>
 
+            {/* Dynamic Success Alert Banner */}
+            <AnimatePresence>
+              {showSuccessAlert && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10, height: 0 }}
+                  animate={{ opacity: 1, y: 0, height: 'auto' }}
+                  exit={{ opacity: 0, y: -10, height: 0 }}
+                  className="bg-emerald-50 border-x border-b border-emerald-100 p-4 flex items-start justify-between gap-4 overflow-hidden"
+                >
+                  <div className="flex gap-3">
+                    <div className="p-2 bg-emerald-100 text-emerald-600 border border-emerald-200 rounded-xl flex-shrink-0 mt-0.5">
+                      <CheckCircle2 className="w-5 h-5 animate-pulse" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold text-emerald-700">Update Google Sheets Berhasil!</h4>
+                      <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                        Sinkronisasi data ke Google Sheets telah berhasil dilakukan. 
+                        Sebanyak <strong className="text-emerald-700">{syncSummary.updated}</strong> baris data diperbarui, 
+                        dan <strong className="text-emerald-700">{syncSummary.added}</strong> baris data baru ditambahkan.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShowSuccessAlert(false)}
+                    className="text-xs text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-200 transition-colors flex-shrink-0 font-medium"
+                  >
+                    Tutup
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             {/* Custom Interactive Tabs */}
-            <div className="bg-slate-800/80 border-x border-slate-700/60 px-4 pt-3 flex flex-wrap gap-2 text-xs">
+            <div className="bg-slate-50 border-x border-slate-200 px-4 pt-3 flex flex-wrap gap-2 text-xs">
               <button
                 onClick={() => { setActiveTab('original'); setCurrentPage(1); }}
                 className={`px-4 py-2 rounded-t-lg font-semibold transition-all flex items-center gap-1.5 ${
                   activeTab === 'original'
-                    ? "bg-slate-900 text-blue-400 border-t-2 border-blue-500"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-white text-blue-600 border-t-2 border-blue-600 shadow-xs"
+                    : "text-slate-500 hover:text-slate-800"
                 }`}
               >
                 <Database className="w-3.5 h-3.5" />
@@ -1115,8 +1139,8 @@ export default function App() {
                     onClick={() => { setActiveTab('excel'); setCurrentPage(1); }}
                     className={`px-4 py-2 rounded-t-lg font-semibold transition-all flex items-center gap-1.5 ${
                       activeTab === 'excel'
-                        ? "bg-slate-900 text-blue-400 border-t-2 border-blue-500"
-                        : "text-slate-400 hover:text-slate-200"
+                        ? "bg-white text-blue-600 border-t-2 border-blue-600 shadow-xs"
+                        : "text-slate-500 hover:text-slate-800"
                     }`}
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -1127,13 +1151,13 @@ export default function App() {
                     onClick={() => { setActiveTab('updated'); setCurrentPage(1); }}
                     className={`px-4 py-2 rounded-t-lg font-semibold transition-all flex items-center gap-1.5 ${
                       activeTab === 'updated'
-                        ? "bg-slate-900 text-blue-400 border-t-2 border-blue-500"
-                        : "text-slate-400 hover:text-slate-200"
+                        ? "bg-white text-blue-600 border-t-2 border-blue-600 shadow-xs"
+                        : "text-slate-500 hover:text-slate-800"
                     }`}
                   >
                     <Layers className="w-3.5 h-3.5" />
                     <span>Data Hasil Merge ({updatedData.length})</span>
-                    <span className="bg-emerald-500/20 text-emerald-400 text-[10px] px-1.5 py-0.2 rounded-full font-mono">
+                    <span className="bg-emerald-50 text-emerald-600 text-[10px] px-1.5 py-0.2 rounded-full font-mono border border-emerald-100">
                       +{syncSummary.added} | ~{syncSummary.updated}
                     </span>
                   </button>
@@ -1142,30 +1166,30 @@ export default function App() {
             </div>
 
             {/* Sub-Filters Panel (Search / Highlight Filter) */}
-            <div className="bg-slate-900 border-x border-slate-700/60 p-3.5 flex flex-col sm:flex-row gap-3.5 items-center justify-between">
+            <div className="bg-slate-50/50 border-x border-slate-200 p-3.5 flex flex-col sm:flex-row gap-3.5 items-center justify-between">
               
               {/* Search Bar */}
               <div className="relative w-full sm:max-w-xs">
-                <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                 <input
                   type="text"
                   placeholder="Cari data barang..."
                   value={searchQuery}
                   onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-1.5 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-blue-500/50 focus:border-blue-500 transition-all placeholder:text-slate-600"
+                  className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-4 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400 shadow-xs"
                 />
               </div>
 
               {/* Advanced Filter Type (Updated Tab Only) */}
               {activeTab === 'updated' && (
                 <div className="flex items-center gap-2 self-end sm:self-auto">
-                  <Filter className="w-3.5 h-3.5 text-slate-500" />
-                  <span className="text-xs text-slate-400">Filter Baris:</span>
-                  <div className="flex bg-slate-950 border border-slate-850 p-1 rounded-lg">
+                  <Filter className="w-3.5 h-3.5 text-slate-400" />
+                  <span className="text-xs text-slate-500">Filter Baris:</span>
+                  <div className="flex bg-white border border-slate-200 p-1 rounded-lg shadow-xs">
                     <button
                       onClick={() => { setFilterType('all'); setCurrentPage(1); }}
                       className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all ${
-                        filterType === 'all' ? "bg-slate-800 text-blue-400" : "text-slate-400 hover:text-slate-200"
+                        filterType === 'all' ? "bg-slate-100 text-blue-600 font-bold" : "text-slate-500 hover:text-slate-850"
                       }`}
                     >
                       Semua
@@ -1173,7 +1197,7 @@ export default function App() {
                     <button
                       onClick={() => { setFilterType('updated'); setCurrentPage(1); }}
                       className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1 ${
-                        filterType === 'updated' ? "bg-emerald-500/10 text-emerald-400" : "text-slate-400 hover:text-slate-200"
+                        filterType === 'updated' ? "bg-emerald-50 text-emerald-600 font-bold" : "text-slate-500 hover:text-slate-850"
                       }`}
                     >
                       Diupdate
@@ -1181,7 +1205,7 @@ export default function App() {
                     <button
                       onClick={() => { setFilterType('new'); setCurrentPage(1); }}
                       className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1 ${
-                        filterType === 'new' ? "bg-blue-500/10 text-blue-400" : "text-slate-400 hover:text-slate-200"
+                        filterType === 'new' ? "bg-blue-50 text-blue-600 font-bold" : "text-slate-500 hover:text-slate-850"
                       }`}
                     >
                       Baru
@@ -1189,7 +1213,7 @@ export default function App() {
                     <button
                       onClick={() => { setFilterType('unchanged'); setCurrentPage(1); }}
                       className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1 ${
-                        filterType === 'unchanged' ? "bg-slate-850 text-slate-400" : "text-slate-400 hover:text-slate-200"
+                        filterType === 'unchanged' ? "bg-slate-100 text-slate-600 font-bold" : "text-slate-500 hover:text-slate-850"
                       }`}
                     >
                       Tetap
@@ -1199,12 +1223,12 @@ export default function App() {
               )}
 
               {/* Rows Per Page */}
-              <div className="flex items-center gap-2 self-end sm:self-auto text-xs text-slate-400">
+              <div className="flex items-center gap-2 self-end sm:self-auto text-xs text-slate-500">
                 <span>Baris per halaman:</span>
                 <select
                   value={rowsPerPage}
                   onChange={(e) => { setRowsPerPage(Number(e.target.value)); setCurrentPage(1); }}
-                  className="bg-slate-950 border border-slate-800 text-slate-300 py-1 px-2 rounded-lg text-xs font-semibold focus:outline-none"
+                  className="bg-white border border-slate-200 text-slate-700 py-1 px-2 rounded-lg text-xs font-semibold focus:outline-none shadow-xs"
                 >
                   <option value={25}>25</option>
                   <option value={50}>50</option>
@@ -1215,41 +1239,41 @@ export default function App() {
             </div>
 
             {/* Table Area */}
-            <div className="bg-slate-950 border-x border-slate-700/60 overflow-x-auto table-scroll flex-1 relative h-[50vh] min-h-[400px]">
+            <div className="bg-white border-x border-slate-200 overflow-x-auto table-scroll flex-1 relative h-[50vh] min-h-[400px]">
               {loadingSheet ? (
-                <div className="absolute inset-0 flex items-center justify-center bg-slate-950/90 z-20">
+                <div className="absolute inset-0 flex items-center justify-center bg-white/95 z-20">
                   <div className="text-center">
                     <Loader2 className="w-8 h-8 animate-spin text-blue-500 mx-auto mb-2" />
-                    <p className="text-xs text-slate-400">Mengunduh data Google Sheets...</p>
+                    <p className="text-xs text-slate-500">Mengunduh data Google Sheets...</p>
                   </div>
                 </div>
               ) : paginatedData.length === 0 ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-500 p-6">
-                  <AlertTriangle className="w-8 h-8 text-slate-600 mb-2" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-6">
+                  <AlertTriangle className="w-8 h-8 text-slate-500 mb-2" />
                   <p className="text-xs font-medium">Tidak ada data untuk ditampilkan.</p>
-                  <p className="text-[10px] text-slate-600 mt-1">Coba sesuaikan kata kunci pencarian atau tipe filter Anda.</p>
+                  <p className="text-[10px] text-slate-500 mt-1">Coba sesuaikan kata kunci pencarian atau tipe filter Anda.</p>
                 </div>
               ) : null}
 
               <table className="w-full text-left border-collapse text-xs whitespace-nowrap">
-                <thead className="bg-slate-900 border-b border-slate-800 sticky top-0 z-10">
+                <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 z-10">
                   <tr>
                     {/* Index column */}
-                    <th className="px-4 py-3 text-slate-500 font-bold bg-slate-900 border-r border-slate-800/80 w-12 text-center sticky left-0 z-20">
+                    <th className="px-4 py-3 text-slate-500 font-bold bg-slate-50 border-r border-slate-200 w-12 text-center sticky left-0 z-20">
                       #
                     </th>
                     {/* Headers */}
                     {activeHeaders.map((header) => (
                       <th 
                         key={header} 
-                        className={`px-4 py-3 text-slate-400 font-semibold border-b border-r border-slate-800/80 last:border-r-0 ${
-                          header === primaryKey ? "text-blue-400 font-bold" : ""
+                        className={`px-4 py-3 text-slate-600 font-semibold border-b border-r border-slate-200 last:border-r-0 ${
+                          header === primaryKey ? "text-blue-600 font-bold" : ""
                         }`}
                       >
                         <div className="flex items-center gap-1.5">
                           <span>{header}</span>
                           {header === primaryKey && (
-                            <span className="text-[9px] bg-blue-500/15 text-blue-400 border border-blue-400/20 px-1 rounded">Key</span>
+                            <span className="text-[9px] bg-blue-50 text-blue-600 border border-blue-100 px-1 rounded">Key</span>
                           )}
                         </div>
                       </th>
@@ -1257,26 +1281,26 @@ export default function App() {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-slate-100">
                   {paginatedData.map((row, index) => {
                     const actualRowIndex = startIndex + index + 1;
                     
                     // Determine Row Highlight Class
-                    let rowBg = "hover:bg-slate-900/60 transition-colors";
+                    let rowBg = "hover:bg-slate-50 transition-colors";
                     let rowHighlightText = "";
                     
                     if (row._isNew) {
-                      rowBg = "bg-blue-500/5 hover:bg-blue-500/10 border-l-2 border-l-blue-500";
-                      rowHighlightText = "text-blue-400 font-medium";
+                      rowBg = "bg-blue-50/40 hover:bg-blue-50/70 border-l-2 border-l-blue-500";
+                      rowHighlightText = "text-blue-600 font-medium";
                     } else if (row._isUpdated) {
-                      rowBg = "bg-emerald-500/5 hover:bg-emerald-500/10 border-l-2 border-l-emerald-500";
-                      rowHighlightText = "text-emerald-400 font-medium";
+                      rowBg = "bg-emerald-50/40 hover:bg-emerald-50/70 border-l-2 border-l-emerald-500";
+                      rowHighlightText = "text-emerald-600 font-medium";
                     }
 
                     return (
                       <tr key={index} className={`${rowBg} ${rowHighlightText}`}>
                         {/* Index Number column */}
-                        <td className={`px-4 py-2.5 text-slate-500 border-r border-slate-800/80 text-center font-mono sticky left-0 z-10 bg-slate-950 font-medium`}>
+                        <td className={`px-4 py-2.5 text-slate-400 border-r border-slate-200 text-center font-mono sticky left-0 z-10 bg-slate-50 font-medium`}>
                           {actualRowIndex}
                         </td>
                         
@@ -1289,10 +1313,10 @@ export default function App() {
                           return (
                             <td 
                               key={header} 
-                              className={`px-4 py-2.5 border-r border-slate-800/80 last:border-r-0 text-slate-300 font-mono relative group/cell ${
-                                wasUpdated ? "bg-emerald-500/10 font-semibold text-emerald-400" : ""
+                              className={`px-4 py-2.5 border-r border-slate-200 last:border-r-0 text-slate-700 font-mono relative group/cell ${
+                                wasUpdated ? "bg-emerald-50 font-semibold text-emerald-600" : ""
                               } ${
-                                header === primaryKey ? "font-bold text-blue-300 bg-slate-950/20" : ""
+                                header === primaryKey ? "font-bold text-blue-700 bg-blue-50/30" : ""
                               }`}
                             >
                               {/* Highlight changed values and allow comparing */}
@@ -1302,9 +1326,9 @@ export default function App() {
                                 </span>
                                 
                                 {wasUpdated && (
-                                  <div className="opacity-0 group-hover/cell:opacity-100 absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1.5 bg-slate-950 border border-slate-700 text-slate-200 text-[10px] px-2.5 py-1 rounded shadow-2xl z-30 pointer-events-none whitespace-nowrap transition-opacity flex items-center gap-1 font-sans">
-                                    <span className="text-slate-500 line-through">{String(originalVal || 'Kosong')}</span>
-                                    <span className="text-slate-400">➔</span>
+                                  <div className="opacity-0 group-hover/cell:opacity-100 absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1.5 bg-slate-900 border border-slate-800 text-slate-100 text-[10px] px-2.5 py-1 rounded shadow-2xl z-30 pointer-events-none whitespace-nowrap transition-opacity flex items-center gap-1 font-sans">
+                                    <span className="text-slate-400 line-through">{String(originalVal || 'Kosong')}</span>
+                                    <span className="text-slate-500">➔</span>
                                     <span className="text-emerald-400 font-semibold">{String(value)}</span>
                                   </div>
                                 )}
@@ -1320,29 +1344,29 @@ export default function App() {
             </div>
 
             {/* Pagination Controls */}
-            <div className="bg-slate-800 border border-slate-700/60 px-5 py-3 rounded-b-2xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md border-t-0">
-              <div className="text-xs text-slate-400 text-center sm:text-left">
-                Menampilkan <span className="font-bold text-slate-200">{totalItems > 0 ? startIndex + 1 : 0}</span> sampai <span className="font-bold text-slate-200">{endIndex}</span> dari <span className="font-bold text-blue-400">{totalItems}</span> barang ({totalPages} Halaman)
+            <div className="bg-white border border-slate-200 px-5 py-3 rounded-b-2xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm border-t-0">
+              <div className="text-xs text-slate-500 text-center sm:text-left">
+                Menampilkan <span className="font-bold text-slate-800">{totalItems > 0 ? startIndex + 1 : 0}</span> sampai <span className="font-bold text-slate-800">{endIndex}</span> dari <span className="font-bold text-blue-600">{totalItems}</span> barang ({totalPages} Halaman)
               </div>
               
               <div className="flex items-center gap-2">
                 <button
                   onClick={handlePrevPage}
                   disabled={currentPage === 1 || totalPages <= 1}
-                  className="px-3 py-1.5 bg-slate-900 hover:bg-slate-700 active:bg-slate-900 border border-slate-700 text-xs font-semibold rounded-lg text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1"
+                  className="px-3 py-1.5 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200 text-xs font-semibold rounded-lg text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1 shadow-xs"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span>Sebelumnya</span>
                 </button>
 
-                <div className="text-xs font-mono text-slate-400 px-2.5">
-                  Hal <span className="font-bold text-slate-200">{currentPage}</span> / <span className="text-slate-500">{totalPages || 1}</span>
+                <div className="text-xs font-mono text-slate-500 px-2.5">
+                  Hal <span className="font-bold text-slate-800">{currentPage}</span> / <span className="text-slate-400">{totalPages || 1}</span>
                 </div>
 
                 <button
                   onClick={handleNextPage}
                   disabled={currentPage === totalPages || totalPages <= 1}
-                  className="px-3 py-1.5 bg-slate-900 hover:bg-slate-700 active:bg-slate-900 border border-slate-700 text-xs font-semibold rounded-lg text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1"
+                  className="px-3 py-1.5 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-200 text-xs font-semibold rounded-lg text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1 shadow-xs"
                 >
                   <span>Berikutnya</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -1355,22 +1379,22 @@ export default function App() {
         </div>
 
         {/* Informative Walkthrough */}
-        <div className="mt-8 bg-slate-800/40 border border-slate-800 p-6 rounded-2xl">
-          <h3 className="text-sm font-bold text-slate-200 mb-3 flex items-center gap-2">
-            <Info className="w-4 h-4 text-blue-400" />
+        <div className="mt-8 bg-white border border-slate-200 p-6 rounded-2xl shadow-xs">
+          <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <Info className="w-4 h-4 text-blue-500" />
             Panduan Sinkronisasi Mandiri
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-slate-400 leading-relaxed">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-slate-500 leading-relaxed">
             <div className="space-y-1.5">
-              <span className="font-bold text-slate-300 block">1. Siapkan Berkas Excel</span>
+              <span className="font-semibold text-slate-700 block">1. Siapkan Berkas Excel</span>
               <p>Ekspor database barang Anda menjadi format Excel (.xlsx atau .xls). Pastikan memiliki baris kepala kolom (header) yang cocok secara nama dengan Google Sheets tujuan.</p>
             </div>
             <div className="space-y-1.5">
-              <span className="font-bold text-slate-300 block">2. Tinjau Perbandingan</span>
-              <p>Sistem akan secara otomatis menyandingkan data berdasarkan Primary Key. Baris berwarna <span className="text-emerald-400 font-semibold">Hijau</span> menandakan barang diperbarui, sedangkan <span className="text-blue-400 font-semibold">Biru</span> adalah barang baru.</p>
+              <span className="font-semibold text-slate-700 block">2. Tinjau Perbandingan</span>
+              <p>Sistem akan secara otomatis menyandingkan data berdasarkan Primary Key. Baris berwarna <span className="text-emerald-650 font-bold">Hijau</span> menandakan barang diperbarui, sedangkan <span className="text-blue-650 font-bold">Biru</span> adalah barang baru.</p>
             </div>
             <div className="space-y-1.5">
-              <span className="font-bold text-slate-300 block">3. Lakukan Sinkronisasi</span>
+              <span className="font-semibold text-slate-700 block">3. Lakukan Sinkronisasi</span>
               <p>Klik "Simpan ke Google Sheets" untuk mengirimkan perubahan langsung ke database pusat Anda. Data akan terupdate secara real-time tanpa duplikasi.</p>
             </div>
           </div>
