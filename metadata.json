@@ -1,0 +1,6 @@
+{
+  "name": "Sinkronisasi Data Excel",
+  "description": "Aplikasi untuk mencocokkan, membandingkan, dan menyinkronkan file Excel dengan Google Sheets secara langsung.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
